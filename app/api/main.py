@@ -3,8 +3,9 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
+
 from app.data.setup import restore_setup_data
-from app.api.routes import cliente_routes, operador_routes
+from app.api.routes import cliente_routes, operador_routes, pedidos_routes
 
 app = FastAPI(
     title="API REST - Máquina de Café (ESI)",
@@ -21,5 +22,9 @@ def startup_event():
 
 # Registro dos grupos de rotas (Routers)
 app.include_router(cliente_routes.router, prefix="", tags=["Cliente/ Público"])
-app.include_router(operador_routes.router, prefix="/operador",
-tags=["Operador (Protegido)"])
+app.include_router(
+    operador_routes.router,
+    prefix="/operador",
+    tags=["Operador (Protegido)"]
+)
+app.include_router(pedidos_routes.router)
