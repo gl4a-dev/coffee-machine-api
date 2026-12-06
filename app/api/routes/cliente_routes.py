@@ -50,6 +50,9 @@ def inserir_credito(
     request: CreditRequest,
     repo: BaseCoffeeRepository = Depends(get_repository)
 ):
+    """
+    Insere crédito na máquina, validando os valores aceitos e o limite máximo de crédito acumulado de R$ 50,00.
+    """
     service = CreditService(repo)
 
     novo_credito = service.inserir_credito(request.valor)
@@ -64,6 +67,9 @@ def inserir_credito(
 def solicitar_troco(
     repo: BaseCoffeeRepository = Depends(get_repository)
 ):
+    """
+    Devolve todo o crédito restante ao usuário e zera o saldo acumulado na máquina.
+    """
     service = CreditService(repo)
 
     valor_troco = service.devolver_troco()

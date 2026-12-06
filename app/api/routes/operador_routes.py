@@ -35,7 +35,9 @@ Depends(get_repository)):
 
 @router.post("/login", summary="Autenticar operador")
 def login(request: OperatorLoginRequest):
-
+    """
+    Valida as credenciais do operador configuradas por variáveis de ambiente e retorna o token de autenticação.
+    """
     service = AuthService()
 
     token = service.autenticar(
