@@ -20,7 +20,8 @@ router = APIRouter()
 @router.post("/login", summary="Autenticar operador")
 def login(request: OperatorLoginRequest):
     """
-    Valida as credenciais do operador configuradas por variáveis de ambiente e retorna o token de autenticação.
+    Valida as credenciais do operador configuradas por variáveis de ambiente
+    e retorna o token de autenticação.
     """
     service = AuthService()
 
@@ -44,7 +45,8 @@ def login(request: OperatorLoginRequest):
 def consultar_estoque(repo: BaseCoffeeRepository = Depends(get_repository)):
     """
     Retorna os níveis atuais de cada reservatório e se há alerta de nível baixo.
-    Exige que o operador clique no botão 'Authorize' no topo do Swagger e informe a OPERADOR_KEY (RN11).
+    Exige que o operador clique no botão 'Authorize' no topo do Swagger
+    e informe a OPERADOR_KEY (RN11).
     """
     stock = repo.get_stock()
 
@@ -75,7 +77,8 @@ def reabastecer_estoque(
     e retorna o novo nível do item (RN09).
 
     Só é permitido com a máquina em MANUTENCAO (409 caso contrário). Retorna 400 para item
-    inexistente ou quantidade menor ou igual a zero, e 422 se a reposição passar da capacidade máxima.
+    inexistente ou quantidade menor ou igual a zero, e 422 se a reposição
+    passar da capacidade máxima.
     """
     service = OperatorService(repo)
 
@@ -128,7 +131,8 @@ def alternar_manutencao(
     Retorna o novo estado da máquina (RN08).
 
     Entrar só é permitido com a máquina PRONTA ou AGUARDANDO_LIMPEZA. Ao sair, a máquina volta a
-    PRONTA, ou a AGUARDANDO_LIMPEZA se a limpeza ainda estiver pendente. Estados incompatíveis retornam 409.
+    PRONTA, ou a AGUARDANDO_LIMPEZA se a limpeza ainda estiver pendente.
+    Estados incompatíveis retornam 409.
     """
     service = OperatorService(repo)
 
@@ -173,8 +177,12 @@ def registrar_limpeza(repo: BaseCoffeeRepository = Depends(get_repository)):
     dependencies=[Depends(verify_operator_key)]
 )
 def consultar_relatorio(
-    inicio: Optional[date] = Query(None, description="Data inicial do período (AAAA-MM-DD), inclusiva."),
-    fim: Optional[date] = Query(None, description="Data final do período (AAAA-MM-DD), inclusiva."),
+    inicio: Optional[date] = Query(
+        None, description="Data inicial do período (AAAA-MM-DD), inclusiva."
+    ),
+    fim: Optional[date] = Query(
+        None, description="Data final do período (AAAA-MM-DD), inclusiva."
+    ),
     repo: BaseCoffeeRepository = Depends(get_repository)
 ):
     """

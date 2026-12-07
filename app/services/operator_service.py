@@ -5,7 +5,7 @@ from typing import Optional
 
 from fastapi import HTTPException, status
 
-from app.domain.models import MachineStateEnum, OrderStatusEnum, Stock
+from app.domain.models import MachineStateEnum, Order, OrderStatusEnum, Stock
 from app.repositories.base_repository import BaseCoffeeRepository
 
 LIMITE_PREPAROS_LIMPEZA = 30
@@ -19,6 +19,38 @@ def _erro(codigo_http: int, erro: str, mensagem: str) -> HTTPException:
         status_code=codigo_http,
         detail={"erro": erro, "mensagem": mensagem},
     )
+
+
+def _data_no_periodo(dia: date, inicio: Optional[date], fim: Optional[date]) -> bool:
+    """Indica se o dia está em [inicio, fim]; um limite None deixa aquele lado aberto."""
+    if inicio is not None and dia < inicio:
+        return False
+    return fim is None or dia <= fim
+
+
+def _validar_periodo(inicio: Optional[date], fim: Optional[date]) -> None:
+    """Rejeita (400) um período em que a data inicial é posterior à final."""
+    if inicio is not None and fim is not None and inicio > fim:
+        raise _erro(
+            status.HTTP_400_BAD_REQUEST,
+            "PERIODO_INVALIDO",
+            "A data inicial não pode ser posterior à data final.",
+        )
+
+
+def _somar_venda(por_bebida: dict[int, dict], pedido: Order) -> None:
+    """Soma uma venda na linha da bebida correspondente, criando a linha se preciso."""
+    linha = por_bebida.setdefault(
+        pedido.produto_id,
+        {
+            "produto_id": pedido.produto_id,
+            "produto_nome": pedido.produto_nome,
+            "quantidade": 0,
+            "faturamento": Decimal("0.00"),
+        },
+    )
+    linha["quantidade"] += 1
+    linha["faturamento"] += pedido.preco
 
 
 class OperatorService:
@@ -185,50 +217,27 @@ class OperatorService:
         O pedido não guarda a data de criação, então o período é avaliado
         sobre a data de previsao_termino (criação + tempo de preparo).
         """
-        if inicio is not None and fim is not None and inicio > fim:
-            raise _erro(
-                status.HTTP_400_BAD_REQUEST,
-                "PERIODO_INVALIDO",
-                "A data inicial não pode ser posterior à data final.",
-            )
+        _validar_periodo(inicio, fim)
 
         por_bebida: dict[int, dict] = {}
-        quantidade_total = 0
-        faturamento_total = Decimal("0.00")
-
         for pedido in self.repo.get_all_orders():
             if pedido.status == OrderStatusEnum.CANCELADO:
                 continue
-
-            data_pedido = pedido.previsao_termino.date()
-            if inicio is not None and data_pedido < inicio:
+            if not _data_no_periodo(pedido.previsao_termino.date(), inicio, fim):
                 continue
-            if fim is not None and data_pedido > fim:
-                continue
+            _somar_venda(por_bebida, pedido)
 
-            linha = por_bebida.setdefault(
-                pedido.produto_id,
-                {
-                    "produto_id": pedido.produto_id,
-                    "produto_nome": pedido.produto_nome,
-                    "quantidade": 0,
-                    "faturamento": Decimal("0.00"),
-                },
-            )
-            linha["quantidade"] += 1
-            linha["faturamento"] += pedido.preco
-            quantidade_total += 1
-            faturamento_total += pedido.preco
+        linhas = sorted(por_bebida.values(), key=lambda item: item["produto_id"])
+        faturamento_total = sum((item["faturamento"] for item in linhas), Decimal("0.00"))
 
         return {
             "periodo": {
                 "inicio": inicio.isoformat() if inicio else None,
                 "fim": fim.isoformat() if fim else None,
             },
-            "quantidade_total": quantidade_total,
+            "quantidade_total": sum(item["quantidade"] for item in linhas),
             "faturamento_total": float(faturamento_total),
             "por_bebida": [
-                {**linha, "faturamento": float(linha["faturamento"])}
-                for linha in sorted(por_bebida.values(), key=lambda l: l["produto_id"])
+                {**item, "faturamento": float(item["faturamento"])} for item in linhas
             ],
         }
