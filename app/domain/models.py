@@ -72,3 +72,16 @@ class CreditRequest(BaseModel):
 class OperatorLoginRequest(BaseModel):
     usuario: str
     senha: str
+
+
+class RestockRequest(BaseModel):
+    item: str
+    quantidade: float
+
+
+class PriceUpdateRequest(BaseModel):
+    preco: Decimal
+
+
+class MaintenanceRequest(BaseModel):
+    ativar: bool
