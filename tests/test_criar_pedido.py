@@ -282,7 +282,7 @@ def test_sincronizar_mantem_preparo_antes_do_horario(tmp_path):
 def test_sincronizar_aceita_datas_sem_fuso(tmp_path):
     restore_setup_data(tmp_path)
     repo = JsonCoffeeMachineRepository(tmp_path)
-    passado_sem_fuso = datetime.utcnow() - timedelta(seconds=5)
+    passado_sem_fuso = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(seconds=5)
     _definir_estado(
         repo, estado=MachineStateEnum.PREPARANDO, previsao_termino=passado_sem_fuso
     )
