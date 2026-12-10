@@ -37,6 +37,15 @@ uvicorn app.api.main:app --reload
 Com o servidor rodando, acesse a documentação interativa (Swagger UI) no navegador em:
 http://127.0.0.1:8000/docs
 
+### Persistência e reinício dos dados
+Estoque, crédito, estado da máquina e pedidos ficam salvos em `app/data/*.json` e **sobrevivem a uma reinicialização da API**: ao iniciar, a API só cria os arquivos que ainda não existem.
+
+Para voltar a máquina ao estado de fábrica (reservatórios cheios, crédito zerado e sem pedidos), rode a partir da raiz do projeto:
+
+```bash
+python -m app.data.setup
+```
+
 ### Autenticação do Operador (RN11)
 As rotas administrativas (/operador/...) exigem autenticação via token (HTTPBearer) validado pela variável de ambiente OPERADOR_KEY.
 

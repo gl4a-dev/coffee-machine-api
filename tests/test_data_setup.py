@@ -56,7 +56,7 @@ def test_restore_setup_resets_modified_files(tmp_path:Path):
         json.dump({"agua": {"atual": 100, "capacidade": 2000, "nivel_baixo": 400}}, f)
 
 
-    restore_setup_data(tmp_path)
+    restore_setup_data(tmp_path, forcar=True)
 
 
     with open(state_file, "r", encoding="utf-8") as f:
@@ -73,6 +73,23 @@ def test_restore_setup_resets_modified_files(tmp_path:Path):
     assert stock_data["agua"]["atual"] == 2000
 
 
+def test_restore_setup_preserva_dados_existentes_ao_reiniciar(tmp_path:Path):
+    """Os dados devem sobreviver a uma reinicialização da API (requisito de persistência)."""
+    restore_setup_data(tmp_path)
+
+    state_file = tmp_path / "state.json"
+    with open(state_file, "w", encoding="utf-8") as f:
+        json.dump({"estado": "PRONTA", "credito": 7.50, "contador_limpeza": 3}, f)
+
+    restore_setup_data(tmp_path)  # simula o startup da API
+
+    with open(state_file, "r", encoding="utf-8") as f:
+        state_data = json.load(f)
+
+    assert state_data["credito"] == 7.50
+    assert state_data["contador_limpeza"] == 3
+
+
 def test_restore_setup_with_partial_existing_files(tmp_path:Path):
     orders_file = tmp_path / "orders.json"
     with open(orders_file, "w", encoding="utf-8") as f:
@@ -87,7 +104,8 @@ def test_restore_setup_with_partial_existing_files(tmp_path:Path):
     assert (tmp_path / "state.json").exists()
     assert (tmp_path / "orders.json").exists()
 
+    # o arquivo que já existia é preservado; só os que faltavam são criados
     with open(orders_file, "r", encoding="utf-8") as f:
         orders_data = json.load(f)
 
-    assert orders_data == []
+    assert orders_data == [{"id": 999, "produto": "Pedido Antigo"}]

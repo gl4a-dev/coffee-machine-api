@@ -2,7 +2,14 @@ import os
 import json
 from pathlib import Path
 
-def restore_setup_data(data_dir: Path):
+def restore_setup_data(data_dir: Path, forcar: bool = False):
+	"""
+	Cria os arquivos JSON de dados com os valores iniciais da máquina.
+
+	Por padrão só cria os arquivos que ainda não existem, para que estoque,
+	crédito, estado e pedidos sobrevivam a uma reinicialização da API.
+	Com forcar=True, regrava todos os arquivos (volta a máquina ao estado inicial).
+	"""
 	os.makedirs(data_dir, exist_ok=True)
 
 	menu = [
@@ -85,12 +92,15 @@ def restore_setup_data(data_dir: Path):
 
 	for file_name, file_content in files.items():
 		path = os.path.join(data_dir, file_name)
+		if os.path.exists(path) and not forcar:
+			continue
 		with open(path, "w", encoding="utf-8") as f:
 			json.dump(file_content, f, ensure_ascii=False, indent=4)
 
-	print("[INFO] Ambiente de dados inicializado com sucesso em app/data/!")
+	print(f"[INFO] Ambiente de dados pronto em {data_dir}")
 
 
 if __name__ == "__main__":
 	DATA_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
-	restore_setup_data(DATA_DIR)
+	# Executar este arquivo diretamente reinicia a máquina ao estado de fábrica
+	restore_setup_data(DATA_DIR, forcar=True)
