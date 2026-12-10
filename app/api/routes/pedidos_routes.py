@@ -3,8 +3,9 @@ from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.api.deps import get_repository
-from app.domain.models import MachineStateEnum, Order, OrderStatusEnum
+from app.domain.models import CreateOrderRequest, MachineStateEnum, Order, OrderStatusEnum
 from app.repositories.base_repository import BaseCoffeeRepository
+from app.services.order_service import OrderService
 
 router = APIRouter(prefix="/pedidos", tags=["Pedidos"])
 
@@ -38,6 +39,43 @@ def _avaliar_pedido(order: Order, repo: BaseCoffeeRepository, agora: datetime) -
         return OrderStatusEnum.CONCLUIDO, previsao
 
     return order.status, previsao
+
+
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    summary="Criar pedido (bebida e porções de açúcar)",
+)
+def criar_pedido(
+    request: CreateOrderRequest,
+    repo: BaseCoffeeRepository = Depends(get_repository),
+):
+    """
+    Cria um pedido de bebida com 0 a 3 porções de açúcar (5 g cada).
+
+    Só é aceito com a máquina PRONTA, crédito suficiente e estoque de todos os
+    ingredientes, do açúcar e de copo (RN02). O preço é debitado do crédito e os
+    ingredientes saem do estoque (RN03). O pedido nasce EM_PREPARO e a máquina
+    fica PREPARANDO até o horário previsto de término (RN04).
+
+    Erros: 400 açúcar inválido, 404 bebida inexistente, 402 crédito insuficiente,
+    409 máquina ocupada ou estoque insuficiente, 503 máquina em manutenção ou
+    aguardando limpeza.
+    """
+    pedido, credito_restante = OrderService(repo).criar_pedido(
+        request.produto_id, request.acucar
+    )
+
+    return {
+        "id": pedido.id,
+        "produto_id": pedido.produto_id,
+        "produto_nome": pedido.produto_nome,
+        "acucar": pedido.acucar,
+        "preco": float(pedido.preco),
+        "status": pedido.status.value,
+        "credito_restante": float(credito_restante),
+        "previsao_termino": pedido.previsao_termino.isoformat(),
+    }
 
 
 @router.get("/{pedido_id}", summary="Consultar pedido e previsão de término")

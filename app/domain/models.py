@@ -85,3 +85,11 @@ class PriceUpdateRequest(BaseModel):
 
 class MaintenanceRequest(BaseModel):
     ativar: bool
+
+class CreateOrderRequest(BaseModel):
+    """Corpo do POST /pedidos. Aceita 'produto_id' ou 'produtoId'.
+    O intervalo do açúcar (0 a 3) é validado no serviço para responder 400."""
+    produto_id: int = Field(..., alias="produtoId")
+    acucar: int = 0
+
+    model_config = ConfigDict(populate_by_name=True)
