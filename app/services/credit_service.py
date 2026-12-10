@@ -3,7 +3,9 @@ from decimal import Decimal
 
 from fastapi import HTTPException
 
+from app.domain.models import MachineStateEnum
 from app.repositories.base_repository import BaseCoffeeRepository
+from app.services.order_service import OrderService
 
 
 MOEDAS_ACEITAS = {
@@ -35,10 +37,29 @@ class CreditService:
                 }
             )
 
-        # 2. Consultar estado atual
-        state = self.repo.get_state()
+        # 2. Consultar estado atual (liberando a máquina se o preparo já terminou)
+        state = OrderService(self.repo).sincronizar_preparo()
 
-        # 3. Verificar limite
+        # 3. Só a máquina PRONTA aceita crédito. Isso também impede que o
+        #    reembolso de um cancelamento leve o crédito acima de R$ 50,00.
+        if state.estado == MachineStateEnum.PREPARANDO:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "erro": "MAQUINA_OCUPADA",
+                    "mensagem": "Aguarde o fim do preparo para inserir crédito."
+                }
+            )
+        if state.estado != MachineStateEnum.PRONTA:
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "erro": "MAQUINA_INDISPONIVEL",
+                    "mensagem": f"A máquina não está aceitando crédito (estado atual: {state.estado.value})."
+                }
+            )
+
+        # 4. Verificar limite
         novo_credito = state.credito + valor
 
         if novo_credito > LIMITE_CREDITO:
@@ -50,10 +71,10 @@ class CreditService:
                 }
             )
 
-        # 4. Atualizar crédito
+        # 5. Atualizar crédito
         state.credito = novo_credito
 
-        # 5. Persistir
+        # 6. Persistir
         self.repo.update_state(state)
 
         return novo_credito
