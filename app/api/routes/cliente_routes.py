@@ -6,6 +6,7 @@ from fastapi import HTTPException
 
 from app.domain.models import CreditRequest
 from app.services.credit_service import CreditService
+from app.services.order_service import OrderService
 router = APIRouter()
 
 @router.get("/produtos", summary="Cardápio com disponibilidade")
@@ -37,8 +38,9 @@ def consultar_cardapio(repo: BaseCoffeeRepository = Depends(get_repository)):
 
 @router.get("/status", summary="Estado atual e crédito")
 def consultar_status(repo: BaseCoffeeRepository = Depends(get_repository)):
-    """Retorna o estado operacional atual da máquina e o crédito acumulado."""
-    state = repo.get_state()
+    """Retorna o estado operacional atual da máquina e o crédito acumulado.
+    Se o tempo de preparo já terminou, a máquina é liberada antes da resposta (RN04)."""
+    state = OrderService(repo).sincronizar_preparo()
     return {
         "estado": state.estado,
         "credito": float(state.credito)

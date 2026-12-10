@@ -83,6 +83,8 @@ def consultar_pedido(
     pedido_id: int,
     repo: BaseCoffeeRepository = Depends(get_repository),
 ):
+    # Conclui o preparo vencido e libera a máquina antes de consultar (RN04)
+    OrderService(repo).sincronizar_preparo()
     order = repo.get_order_by_id(pedido_id)
     if order is None:
         raise HTTPException(
@@ -114,6 +116,8 @@ def cancelar_pedido(
     pedido_id: int,
     repo: BaseCoffeeRepository = Depends(get_repository),
 ):
+    # Conclui o preparo vencido e libera a máquina antes de consultar (RN04)
+    OrderService(repo).sincronizar_preparo()
     order = repo.get_order_by_id(pedido_id)
     if order is None:
         raise HTTPException(

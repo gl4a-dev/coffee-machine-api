@@ -13,6 +13,7 @@ from app.domain.models import (
 )
 from app.services.auth_service import AuthService
 from app.services.operator_service import OperatorService
+from app.services.order_service import OrderService
 
 router = APIRouter()
 
@@ -134,6 +135,8 @@ def alternar_manutencao(
     PRONTA, ou a AGUARDANDO_LIMPEZA se a limpeza ainda estiver pendente.
     Estados incompatíveis retornam 409.
     """
+    # Libera a máquina se o último preparo já terminou (RN04)
+    OrderService(repo).sincronizar_preparo()
     service = OperatorService(repo)
 
     if request.ativar:

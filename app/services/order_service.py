@@ -73,9 +73,9 @@ class OrderService:
         agora = agora or datetime.now(timezone.utc)
         state = self.repo.get_state()
 
-        if state.estado != MachineStateEnum.PREPARANDO:
+        if state.estado != MachineStateEnum.PREPARANDO or state.previsao_termino is None:
             return state
-        if state.previsao_termino is not None and agora < _como_utc(state.previsao_termino):
+        if agora < _como_utc(state.previsao_termino):
             return state
 
         for pedido in self.repo.get_all_orders():
