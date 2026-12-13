@@ -26,7 +26,7 @@ def verify_operator_key(credentials: HTTPAuthorizationCredentials = Depends(secu
         Valida a chave informada no botão 'Authorize' do Swagger
     comparando com a OPERADOR_KEY.
         Retorna HTTP 401 Unauthorized se a chave for inválida ou
-    estiver ausente[cite: 6].
+    estiver ausente.
     """
 
     token = credentials.credentials

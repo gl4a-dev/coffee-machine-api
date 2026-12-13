@@ -8,8 +8,8 @@ class AuthService:
 
     def autenticar(self, usuario: str, senha: str) -> str:
 
-        operador_usuario = os.getenv("OPERADOR_USUARIO")
-        operador_senha = os.getenv("OPERADOR_SENHA")
+        operador_usuario = os.getenv("OPERADOR_USUARIO", "operador")
+        operador_senha = os.getenv("OPERADOR_SENHA", "senha-local")
         operador_key = os.getenv(
             "OPERADOR_KEY",
             "minha-chave-operador-123"

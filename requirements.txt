@@ -7,7 +7,6 @@ iniconfig==2.3.1
 packaging==26.3
 pathspec==1.1.1
 pluggy==1.7.0
-promptforge @ git+https://github.com/gl4a-dev/PromptForge.git@d28bcb8ea6891c61a74409c6ba86ca14bc85b948
 pydantic==2.14.3
 pydantic_core==2.50.4
 Pygments==2.21.0

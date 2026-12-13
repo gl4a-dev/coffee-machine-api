@@ -1,8 +1,6 @@
 from fastapi import APIRouter, Depends
 from app.repositories.base_repository import BaseCoffeeRepository
 from app.api.deps import get_repository
-from decimal import Decimal
-from fastapi import HTTPException
 
 from app.domain.models import CreditRequest
 from app.services.credit_service import CreditService
@@ -12,7 +10,7 @@ router = APIRouter()
 @router.get("/produtos", summary="Cardápio com disponibilidade")
 def consultar_cardapio(repo: BaseCoffeeRepository = Depends(get_repository)):
     """
-        Retorna o cardápio com preços, tempos de preparo e se cada bebida está disponível com base no estoque atual de ingredientes e copos (RN10)[cite:5].
+        Retorna o cardápio com preços, tempos de preparo e se cada bebida está disponível com base no estoque atual de ingredientes e copos (RN10).
     """
 
     drinks = repo.get_all_drinks()

@@ -15,6 +15,18 @@ def test_login_operador_valido(monkeypatch):
     assert resultado == "token-teste"
 
 
+def test_login_usa_credenciais_padrao_sem_env(monkeypatch):
+    monkeypatch.delenv("OPERADOR_USUARIO", raising=False)
+    monkeypatch.delenv("OPERADOR_SENHA", raising=False)
+    monkeypatch.delenv("OPERADOR_KEY", raising=False)
+
+    service = AuthService()
+
+    resultado = service.autenticar("operador", "senha-local")
+
+    assert resultado == "minha-chave-operador-123"
+
+
 def test_login_usuario_invalido(monkeypatch):
     monkeypatch.setenv("OPERADOR_USUARIO", "operador")
     monkeypatch.setenv("OPERADOR_SENHA", "senha-local")
